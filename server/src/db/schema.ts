@@ -46,3 +46,7 @@ export const relations = defineRelations({products, brands, categories},(r)=>({
         })
     }
 }))
+
+export type Brand = typeof brands.$inferSelect;
+export type Category = typeof categories.$inferSelect;
+export type Product = typeof products.$inferSelect;
