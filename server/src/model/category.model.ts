@@ -9,7 +9,7 @@ export type createCategoryRequest = {
     name: string;
 };
 
-export type getCategoryRequest = {
+export type showCategoryRequest = {
     id: number;
 };
 

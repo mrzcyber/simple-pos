@@ -9,7 +9,7 @@ export type createBrandRequest = {
     name: string;
 };
 
-export type getBrandRequest = {
+export type showBrandRequest = {
     id: number;
 };
 
@@ -22,7 +22,7 @@ export type deleteBrandRequest = {
     id: number;
 };
 
-export function brandResponse(brand: Brand): brandResponse {
+export function tobrandResponse(brand: Brand): brandResponse {
     return {
         id: brand.id,
         name: brand.name,

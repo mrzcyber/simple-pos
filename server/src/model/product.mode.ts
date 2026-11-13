@@ -19,7 +19,7 @@ export type createProductRequest = {
     categoryId: number;
 };
 
-export type getProductRequest = {
+export type showProductRequest = {
     id: number;
 };
 
@@ -35,6 +35,12 @@ export type updateProductRequest = {
 
 export type deleteProductRequest = {
     id: number;
+};
+
+export type searchProductRequest = {
+    name?: string;
+    page?: number;
+    size?: number;
 };
 
 export function productResponse(product: Product): productResponse {
