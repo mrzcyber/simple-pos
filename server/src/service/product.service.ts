@@ -1,17 +1,18 @@
 import type {
   createProductRequest,
   updateProductRequest,
-
+  productResponse
 } from "../model/product.model.js";
-import { productResponse } from "../model/product.model.js";
+import { toproductResponse } from "../model/product.model.js";
 import { validation } from "../validation/validation.js";
 import { productValidation } from "../validation/product.validation.js";
 import { ResponseError } from "../error/response.error.js";
 import { products } from "../db/schema.js";
 import { db } from "../db/index.js";
-import { eq } from "drizzle-orm";
+import { eq, like, and, desc, count } from "drizzle-orm";
 import fs from "fs/promises";
 import path from "path";
+import type { Pageable } from "../model/page.js";
 
 export class productService {
   static async create(
@@ -32,14 +33,48 @@ export class productService {
       throw new ResponseError(500, "Failed to create product");
     }
 
-    return productResponse(product);
+    return toproductResponse(product);
   }
 
-  static async get(): Promise<productResponse[]> {
-    const result = await db.select().from(products);
+  static async get(query: unknown): Promise<Pageable<productResponse>> {
+    const {name, size, page} = validation.validate(productValidation.SEARCH, query)
 
-    return result.map(productResponse);
+    const filters = [];
+
+    if(name){
+      filters.push(like(products.name, `${name}%`))
+    }
+
+    const where = filters.length > 0 ? and(...filters) : undefined
+
+    const data = await db
+    .select()
+    .from(products)
+    .where(where)
+    .orderBy(desc(products.id))
+    .limit(size)
+    .offset((page - 1)* size)
+    
+    const [row] = await db 
+    .select({total: count()})
+    .from(products)
+    .where(where)
+
+    const total = row?.total ?? 0;
+
+    return {
+      data: data.map(toproductResponse),
+        paging: {
+            current_page: page,
+            size,
+            total_page: Math.ceil(total / size),
+        },
+
+    }
+
+    
   }
+
 
   static async show(id:string): Promise<productResponse> {
     const showRequest = validation.validate(productValidation.SHOW, id);
@@ -52,7 +87,7 @@ export class productService {
       throw new ResponseError(404, "Product not found");
     }
 
-    return productResponse(product);
+    return toproductResponse(product);
   }
 
   static async update(
@@ -81,7 +116,7 @@ export class productService {
       await fs.unlink(path.join("uploads", product.image)).catch(() => {});
     }
 
-    return productResponse(product);
+    return toproductResponse(product);
   }
 
   static async delete(id: string): Promise<void> {

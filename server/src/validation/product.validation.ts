@@ -28,8 +28,8 @@ export class productValidation{
 
     static readonly SEARCH = z.object({
         name: z.string().min(1).optional(),
-        page: z.coerce.number().int().positive().optional(),
-        size: z.coerce.number().int().positive().optional(),
+        page: z.coerce.number().int().min(1).default(1),
+        size: z.coerce.number().int().min(1).max(100).default(1),
     });
 
 }

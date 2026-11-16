@@ -31,13 +31,8 @@ export type updateProductRequest = {
 };
 
 
-export type searchProductRequest = {
-    name?: string;
-    page?: number;
-    size?: number;
-};
 
-export function productResponse(product: Product): productResponse {
+export function toproductResponse(product: Product): productResponse {
     return {
         id: product.id,
         name: product.name,

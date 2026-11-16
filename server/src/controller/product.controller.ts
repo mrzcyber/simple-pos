@@ -17,10 +17,8 @@ export class productController{
     }
 
     static async get (req: Request, res: Response, next: NextFunction){
-        const response = await productService.get();
-        res.status(200).json({
-            data:response
-        })
+        const response = await productService.get(req.query);
+        res.status(200).json(response)
     }
 
     static async show (req: Request, res: Response, next: NextFunction){
