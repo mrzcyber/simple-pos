@@ -9,18 +9,12 @@ export type createBrandRequest = {
     name: string;
 };
 
-export type showBrandRequest = {
-    id: number;
-};
 
 export type updateBrandRequest = {
-    id: number;
+    id: string;
     name: string;
 };
 
-export type deleteBrandRequest = {
-    id: number;
-};
 
 export function tobrandResponse(brand: Brand): brandResponse {
     return {

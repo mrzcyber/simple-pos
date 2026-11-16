@@ -19,12 +19,9 @@ export type createProductRequest = {
     categoryId: number;
 };
 
-export type showProductRequest = {
-    id: number;
-};
 
 export type updateProductRequest = {
-    id: number;
+    id: string;
     name?: string;
     description?: string;
     price?: number;
@@ -33,9 +30,6 @@ export type updateProductRequest = {
     categoryId?: number;
 };
 
-export type deleteProductRequest = {
-    id: number;
-};
 
 export type searchProductRequest = {
     name?: string;

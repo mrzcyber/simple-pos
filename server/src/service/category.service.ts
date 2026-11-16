@@ -1,5 +1,5 @@
-import type {createCategoryRequest,showCategoryRequest,updateCategoryRequest,deleteCategoryRequest} from '../model/category.model.js'
-import { categoryResponse } from '../model/category.model.js'
+import type {categoryResponse, createCategoryRequest,updateCategoryRequest} from '../model/category.model.js'
+import {tocategoryResponse } from '../model/category.model.js'
 import { validation } from '../validation/validation.js'
 import { categoryValidation } from '../validation/category.validation.js'
 import { db } from '../db/index.js'
@@ -17,24 +17,24 @@ export class categoryService{
              throw new ResponseError(500, 'Failed to create brand');
         }
 
-        return categoryResponse(category);
+        return tocategoryResponse(category);
     }
 
     static async get(): Promise <categoryResponse[]> {
         const result = await db.select().from(categories)
 
-        return result.map(categoryResponse)
+        return result.map(tocategoryResponse)
     }
 
-    static async show(request: showCategoryRequest): Promise <categoryResponse> {
-        const showRequest = validation.validate(categoryValidation.SHOW, request)
+    static async show(id: string): Promise <categoryResponse> {
+        const showRequest = validation.validate(categoryValidation.SHOW, id)
         const [ category ] = await db.select().from(products).where(eq(products.categoryId, showRequest.id))
 
         if(!category){
             throw new ResponseError(404, 'Category not found');
         }
 
-        return categoryResponse(category);
+        return tocategoryResponse(category);
     }
 
     static async update(request: updateCategoryRequest): Promise <categoryResponse> {
@@ -45,11 +45,11 @@ export class categoryService{
             throw new ResponseError(404, 'Category not found');
         }
 
-        return categoryResponse(category);
+        return tocategoryResponse(category);
     }
 
-    static async delete(request: deleteCategoryRequest): Promise <void> {
-        const deleteRequest = validation.validate(categoryValidation.DELETE, request)
+    static async delete(id: string): Promise <void> {
+        const deleteRequest = validation.validate(categoryValidation.DELETE, id)
         const result = await db.delete(categories).where(eq(categories.id, deleteRequest.id))
 
         if(result.rowCount === 0){

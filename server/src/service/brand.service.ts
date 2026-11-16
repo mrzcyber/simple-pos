@@ -1,5 +1,4 @@
-import type {brandResponse, createBrandRequest,
-deleteBrandRequest,showBrandRequest, updateBrandRequest} from '../model/brand.model.js';
+import type {brandResponse, createBrandRequest,updateBrandRequest} from '../model/brand.model.js';
 import {tobrandResponse} from '../model/brand.model.js';
 import {validation} from '../validation/validation.js';
 import {brandValidation} from '../validation/brand.validation.js'
@@ -26,8 +25,8 @@ export class brandService {
         return result.map(tobrandResponse);
     }
 
-    static async show (request: showBrandRequest): Promise <brandResponse> {
-        const showRequest = validation.validate(brandValidation.SHOW, request);
+    static async show (id: string): Promise <brandResponse> {
+        const showRequest = validation.validate(brandValidation.SHOW, id );
         const[brand] = await db.select().from(products).where(eq(products.brandId, showRequest.id));
 
         if (!brand) {
@@ -48,8 +47,8 @@ export class brandService {
         return tobrandResponse(brand);
     }
 
-    static async delete (request: deleteBrandRequest): Promise <void> {
-        const deleteRequest = validation.validate(brandValidation.DELETE, request);
+    static async delete (id:string): Promise <void> {
+        const deleteRequest = validation.validate(brandValidation.DELETE, id);
         const result = await db.delete(brands).where(eq(brands.id, deleteRequest.id));
 
         if (result.rowCount === 0) {

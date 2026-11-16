@@ -9,20 +9,14 @@ export type createCategoryRequest = {
     name: string;
 };
 
-export type showCategoryRequest = {
-    id: number;
-};
 
 export type updateCategoryRequest = {
-    id: number;
+    id: string;
     name: string;
 };
 
-export type deleteCategoryRequest = {
-    id: number;
-};
 
-export function categoryResponse(category: Category): categoryResponse {
+export function tocategoryResponse(category: Category): categoryResponse {
     return {
         id: category.id,
         name: category.name,
