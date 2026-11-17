@@ -1,4 +1,6 @@
 import type {Product} from '../db/schema.js';
+import {z} from "zod"
+import { productValidation } from '../validation/product.validation.js';
 
 export type productResponse = {
     id: number;
@@ -10,25 +12,10 @@ export type productResponse = {
     categoryId: number;
 };
 
-export type createProductRequest = {
-    name: string;
-    description: string;
-    price: number;
-    image: string;
-    brandId: number;
-    categoryId: number;
-};
+export type createProductRequest = z.infer<typeof productValidation.CREATE>
 
 
-export type updateProductRequest = {
-    id: string;
-    name?: string;
-    description?: string;
-    price?: number;
-    image?: string;
-    brandId?: number;
-    categoryId?: number;
-};
+export type updateProductRequest = z.infer<typeof productValidation.UPDATE>
 
 
 

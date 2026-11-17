@@ -34,9 +34,9 @@ export class productController{
     static async update (req: Request, res: Response, next: NextFunction){
 
         const request = req.body as updateProductRequest;
-        request.id = req.params.id as string
+        const id = req.params.id as string
         const image = req.file?.filename as string
-        const response = await productService.update(image,request)
+        const response = await productService.update(id,image,request)
 
         res.status(200).json({
             data:response

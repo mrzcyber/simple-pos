@@ -44,9 +44,9 @@ export class categoryController{
     static async update(req : Request, res : Response, next : NextFunction){
         try{
             const request = req.body as updateCategoryRequest;
-            request.id = req.params.id as string
+            const id = req.params.id as string
 
-            const response = await categoryService.update(request);
+            const response = await categoryService.update(id,request);
             res.status(200).json({
                 data: response,
             })

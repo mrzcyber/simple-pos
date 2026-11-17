@@ -6,6 +6,7 @@ import { db } from '../db/index.js'
 import { categories, products } from '../db/schema.js'
 import { ResponseError } from '../error/response.error.js'
 import { eq } from 'drizzle-orm'
+import { idValidation } from '../validation/id.validation.js'
 
 export class categoryService{
     
@@ -27,8 +28,8 @@ export class categoryService{
     }
 
     static async show(id: string): Promise <categoryResponse> {
-        const showRequest = validation.validate(categoryValidation.SHOW, id)
-        const [ category ] = await db.select().from(products).where(eq(products.categoryId, showRequest.id))
+        const validatedId = validation.validate(idValidation.ID, id);
+        const [ category ] = await db.select().from(categories).where(eq(categories.id, validatedId))
 
         if(!category){
             throw new ResponseError(404, 'Category not found');
@@ -37,9 +38,10 @@ export class categoryService{
         return tocategoryResponse(category);
     }
 
-    static async update(request: updateCategoryRequest): Promise <categoryResponse> {
+    static async update(id:string, request: updateCategoryRequest): Promise <categoryResponse> {
         const updateRequest = validation.validate(categoryValidation.UPDATE, request)
-        const [ category ] = await db.update(categories).set(updateRequest).where(eq(categories.id, updateRequest.id)).returning()
+        const validatedId = validation.validate(idValidation.ID, id);
+        const [ category ] = await db.update(categories).set(updateRequest).where(eq(categories.id, validatedId)).returning()
 
         if(!category){
             throw new ResponseError(404, 'Category not found');
@@ -49,8 +51,8 @@ export class categoryService{
     }
 
     static async delete(id: string): Promise <void> {
-        const deleteRequest = validation.validate(categoryValidation.DELETE, id)
-        const result = await db.delete(categories).where(eq(categories.id, deleteRequest.id))
+        const validatedId = validation.validate(idValidation.ID, id);
+        const result = await db.delete(categories).where(eq(categories.id, validatedId))
 
         if(result.rowCount === 0){
             throw new ResponseError(404, 'Category not found');

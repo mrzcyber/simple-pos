@@ -13,6 +13,7 @@ import { eq, like, and, desc, count } from "drizzle-orm";
 import fs from "fs/promises";
 import path from "path";
 import type { Pageable } from "../model/page.js";
+import { idValidation } from "../validation/id.validation.js";
 
 export class productService {
   static async create(
@@ -77,11 +78,11 @@ export class productService {
 
 
   static async show(id:string): Promise<productResponse> {
-    const showRequest = validation.validate(productValidation.SHOW, id);
+    const validatedId = validation.validate(idValidation.ID, id);
     const [product] = await db
       .select()
       .from(products)
-      .where(eq(products.id, showRequest.id));
+      .where(eq(products.id, validatedId));
 
     if (!product) {
       throw new ResponseError(404, "Product not found");
@@ -90,14 +91,9 @@ export class productService {
     return toproductResponse(product);
   }
 
-  static async update(
-    image: string,
-    request: updateProductRequest,
-  ): Promise<productResponse> {
-    const updateRequest = validation.validate(
-      productValidation.UPDATE,
-      request,
-    );
+  static async update(id:string, image: string,request: updateProductRequest,): Promise<productResponse> {
+    const updateRequest = validation.validate(productValidation.UPDATE,request,);
+    const validatedId = validation.validate(idValidation.ID, id);
     const record = {
       ...updateRequest,
       ...(image && { image }),
@@ -105,7 +101,7 @@ export class productService {
     const [product] = await db
       .update(products)
       .set(record)
-      .where(eq(products.id, updateRequest.id))
+      .where(eq(products.id, validatedId))
       .returning();
 
     if (!product) {
@@ -120,15 +116,12 @@ export class productService {
   }
 
   static async delete(id: string): Promise<void> {
-    const deleteRequest = validation.validate(
-      productValidation.DELETE,
-      id,
-    );
+  const validatedId = validation.validate(idValidation.ID, id);
 
     const [product] = await db
       .select()
       .from(products)
-      .where(eq(products.id, deleteRequest.id));
+      .where(eq(products.id, validatedId));
 
     if (!product) {
       throw new ResponseError(404, "Product not found");
@@ -140,7 +133,7 @@ export class productService {
 
     const result = await db
       .delete(products)
-      .where(eq(products.id, deleteRequest.id));
+      .where(eq(products.id, validatedId));
 
     if (result.rowCount === 0) {
       throw new ResponseError(404, "Product not found");
