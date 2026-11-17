@@ -94,6 +94,15 @@ export class productService {
   static async update(id:string, image: string,request: updateProductRequest,): Promise<productResponse> {
     const updateRequest = validation.validate(productValidation.UPDATE,request,);
     const validatedId = validation.validate(idValidation.ID, id);
+
+    const [oldProduct] = await db
+    .select()
+    .from(products)
+    .where(eq(products.id, validatedId))
+    
+    if (!oldProduct) {
+      throw new ResponseError(404, "Product not found");
+    }
     const record = {
       ...updateRequest,
       ...(image && { image }),
@@ -108,8 +117,9 @@ export class productService {
       throw new ResponseError(404, "Product not found");
     }
 
-    if (image && product.image) {
-      await fs.unlink(path.join("uploads", product.image)).catch(() => {});
+
+    if (image && oldProduct.image) {
+      await fs.unlink(path.join("uploads", oldProduct.image)).catch(() => {});
     }
 
     return toproductResponse(product);
