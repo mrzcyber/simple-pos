@@ -18,8 +18,8 @@ export const products = pgTable("products", {
     description: varchar().notNull(),
     price: integer().notNull(),
     image: varchar().notNull(),
-    brandId: integer('brand_id').notNull().references(() => brands.id),
-    categoryId: integer('category_id').notNull().references(() => categories.id),
+    brandId: integer('brand_id').notNull().references(() => brands.id,{onDelete: 'restrict'}),
+    categoryId: integer('category_id').notNull().references(() => categories.id,{onDelete: 'restrict'}),
 });
 
 export const relations = defineRelations({products, brands, categories},(r)=>({

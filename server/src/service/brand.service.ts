@@ -8,9 +8,9 @@ import { validation } from "../validation/validation.js";
 import { brandValidation } from "../validation/brand.validation.js";
 import { idValidation } from "../validation/id.validation.js";
 import { db } from "../db/index.js";
-import { brands } from "../db/schema.js";
+import { brands, products } from "../db/schema.js";
 import { ResponseError } from "../error/response.error.js";
-import { eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 
 export class brandService {
   static async create(request: createBrandRequest): Promise<brandResponse> {
@@ -63,6 +63,18 @@ export class brandService {
 
   static async delete(id: string): Promise<void> {
     const validatedId = validation.validate(idValidation.ID, id);
+
+    const [row] = await db 
+    .select({total: count()})
+    .from(products)
+    .where(eq(products.brandId, validatedId));
+    
+    const total = Number(row?.total)
+
+if (total > 0) {
+    throw new ResponseError(409, 'Brand still has products');
+}
+
     const result = await db
       .delete(brands)
       .where(eq(brands.id, validatedId));
