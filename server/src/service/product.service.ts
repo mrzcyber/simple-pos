@@ -7,7 +7,7 @@ import { toproductResponse } from "../model/product.model.js";
 import { validation } from "../validation/validation.js";
 import { productValidation } from "../validation/product.validation.js";
 import { ResponseError } from "../error/response.error.js";
-import { products } from "../db/schema.js";
+import { brands, categories, products } from "../db/schema.js";
 import { db } from "../db/index.js";
 import { eq, like, and, desc, count } from "drizzle-orm";
 import fs from "fs/promises";
@@ -16,6 +16,18 @@ import type { Pageable } from "../model/page.js";
 import { idValidation } from "../validation/id.validation.js";
 
 export class productService {
+
+  private static async findDetail(id:number){
+    const [row] = await db
+    .select()
+    .from(products)
+    .innerJoin(brands, eq(products.brandId, brands.id))
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .where(eq(products.id, id));
+
+    return row
+  }
+
   static async create(
     image: string,
     request: createProductRequest,
@@ -28,13 +40,19 @@ export class productService {
       ...createRequest,
       image,
     };
-    const [product] = await db.insert(products).values(record).returning();
+    const [inserted] = await db
+    .insert(products)
+    .values(record)
+    .returning({id: products.id});
 
-    if (!product) {
+    if (!inserted) {
       throw new ResponseError(500, "Failed to create product");
     }
 
-    return toproductResponse(product);
+    const row = await productService.findDetail(inserted.id)
+    if(!row) throw new ResponseError(500, "Failed to load created product");
+
+    return toproductResponse(row);
   }
 
   static async get(query: unknown): Promise<Pageable<productResponse>> {
@@ -52,6 +70,8 @@ export class productService {
     .select()
     .from(products)
     .where(where)
+    .innerJoin(brands,eq(products.brandId,brands.id))
+    .innerJoin(categories,eq(products.categoryId,categories.id))
     .orderBy(desc(products.id))
     .limit(size)
     .offset((page - 1)* size)
@@ -79,16 +99,11 @@ export class productService {
 
   static async show(id:string): Promise<productResponse> {
     const validatedId = validation.validate(idValidation.ID, id);
-    const [product] = await db
-      .select()
-      .from(products)
-      .where(eq(products.id, validatedId));
+    const row = await productService.findDetail(validatedId);
 
-    if (!product) {
-      throw new ResponseError(404, "Product not found");
-    }
+    if(!row) throw new ResponseError(404, 'product not found')
 
-    return toproductResponse(product);
+    return toproductResponse(row);
   }
 
   static async update(id:string, image: string,request: updateProductRequest,): Promise<productResponse> {
@@ -107,22 +122,17 @@ export class productService {
       ...updateRequest,
       ...(image && { image }),
     };
-    const [product] = await db
-      .update(products)
-      .set(record)
-      .where(eq(products.id, validatedId))
-      .returning();
+      await db.update(products).set(record).where(eq(products.id, validatedId))
 
-    if (!product) {
-      throw new ResponseError(404, "Product not found");
-    }
+    const row = await productService.findDetail(validatedId)
 
+    if(!row) throw new ResponseError(500, "Failed to load created product");
 
     if (image && oldProduct.image) {
       await fs.unlink(path.join("uploads", oldProduct.image)).catch(() => {});
     }
 
-    return toproductResponse(product);
+    return toproductResponse(row);
   }
 
   static async delete(id: string): Promise<void> {
