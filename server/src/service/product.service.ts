@@ -14,6 +14,7 @@ import fs from "fs/promises";
 import path from "path";
 import type { Pageable } from "../model/page.js";
 import { idValidation } from "../validation/id.validation.js";
+import { UPLOAD_DIR } from "../config/paths.js";
 
 export class productService {
 
@@ -129,7 +130,7 @@ export class productService {
     if(!row) throw new ResponseError(500, "Failed to load created product");
 
     if (image && oldProduct.image) {
-      await fs.unlink(path.join("uploads", oldProduct.image)).catch(() => {});
+      await fs.unlink(path.join(UPLOAD_DIR, oldProduct.image)).catch(() => {});
     }
 
     return toproductResponse(row);
@@ -148,7 +149,7 @@ export class productService {
     }
 
     if (product.image) {
-      await fs.unlink(path.join("uploads", product.image)).catch(() => {});
+      await fs.unlink(path.join(UPLOAD_DIR, product.image)).catch(() => {});
     }
 
     const result = await db

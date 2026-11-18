@@ -31,7 +31,7 @@ export function toproductResponse(p: productWithRelations): productResponse {
         name: p.products.name,
         description: p.products.description,
         price: p.products.price,
-        image: p.products.image,
+        image: `uploads/${p.products.image}`,
         brand: { id: p.brands.id, name: p.brands.name },
         category: { id: p.categories.id, name: p.categories.name },
     };

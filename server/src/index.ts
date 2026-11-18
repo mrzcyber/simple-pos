@@ -9,7 +9,7 @@ const app = express();
 const port = process.env.PORT
 
 app.all("/api/auth/*splat", toNodeHandler(auth)); 
-app.use(express.static(UPLOAD_DIR));
+app.use('/uploads',express.static(UPLOAD_DIR));
 app.use(express.json());
 app.use("/api", apiRouter);
 app.use(errorMiddleware);
