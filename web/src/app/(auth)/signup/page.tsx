@@ -16,6 +16,8 @@ FieldSet
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { useState } from "react"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 
 const formSchema = z.object({
     name: z.string().min(1, 'name is required'),
@@ -26,6 +28,7 @@ const formSchema = z.object({
 export default function Register(){
 
     const route = useRouter()
+    const [serverError,SetServerError] = useState <string|null> (null)
 
     const form = useForm({
         defaultValues: {name:"", email: "",password:""},
@@ -38,7 +41,7 @@ export default function Register(){
                 callbackURL:"/dashboard/product"
             })
             if(error){
-                console.log(error)
+                SetServerError(error.message ?? "something is wrong please try again")
                 return
             }
             route.push("/dashboard/product")
@@ -55,7 +58,14 @@ export default function Register(){
        }}   
        >
 
+
     <FieldSet className="w-full max-w-md ">
+      {serverError && (
+      <Alert variant="destructive">
+      <AlertDescription>{serverError}</AlertDescription>
+      </Alert>
+    )}
+
     <FieldLegend>Sign Up your account</FieldLegend>
     <FieldDescription>
         Sign up and manage your dashboard now.
