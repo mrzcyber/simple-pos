@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
       { source: "/uploads/:path*", destination: `${API_URL}/uploads/:path*` },
     ];
   },
+  images:{
+    remotePatterns:[
+      {protocol: "http", hostname: "localhost", port: "4000"}
+    ]
+  },
 
   cacheComponents: true,
   partialPrefetching: true,
