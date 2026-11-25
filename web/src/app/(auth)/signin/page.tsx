@@ -16,6 +16,8 @@ FieldSet
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { useState } from "react"
 
 const formSchema = z.object({
     email: z.email("email tidak valid"),
@@ -25,6 +27,7 @@ const formSchema = z.object({
 export default function Login(){
 
     const route = useRouter()
+    const [serverError,SetServerError] = useState <string | null > (null)
 
     const form = useForm({
         defaultValues: {email: "",password:""},
@@ -36,7 +39,7 @@ export default function Login(){
                 callbackURL:"/dashboard/product"
             })
             if(error){
-                console.log(error)
+                SetServerError(error.message ?? "something is wrong please try again")
                 return
             }
             route.push("/dashboard/product")
@@ -54,6 +57,11 @@ export default function Login(){
        >
 
     <FieldSet className="w-full max-w-md ">
+      {serverError && (
+      <Alert variant="destructive">
+      <AlertDescription>{serverError}</AlertDescription>
+      </Alert>
+    )}
     <FieldLegend>Sign in your account</FieldLegend>
     <FieldDescription>
         We need your information for manage dashboard.
