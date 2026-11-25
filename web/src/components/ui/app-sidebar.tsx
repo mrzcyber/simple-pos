@@ -34,7 +34,7 @@ export function AppSidebar() {
     const handleLogout = async () => {
       signOut({
         fetchOptions:{
-          onSuccess: () => router.push('/login')
+          onSuccess: () => router.push('/signin')
         }
       })
     }
