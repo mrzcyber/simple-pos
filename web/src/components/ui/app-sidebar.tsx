@@ -20,7 +20,7 @@ import { signOut } from "../../../lib/auth.client";
 
 
 const items = [
-  { title: "Produk", href: "/dashboard/produk", icon: Package },
+  { title: "Produk", href: "/dashboard/product", icon: Package },
   { title: "Brand", href: "/dashboard/brand", icon: Tag },
   { title: "Category", href: "/dashboard/category", icon: List },
 ];
