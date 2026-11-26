@@ -1,6 +1,9 @@
+import ProductForm from "@/components/product/form";
 
 export default function FormCreate(){
     return(
-        <div>hello world</div>
+        <div className="p-12">
+            <ProductForm/>
+        </div>
     )
 }

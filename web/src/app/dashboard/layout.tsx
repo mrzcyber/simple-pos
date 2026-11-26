@@ -1,6 +1,8 @@
 
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/ui/app-sidebar";
+import { Providers } from "@/components/providers";
+import { Toaster } from "@/components/ui/sonner";
 
 export default function DashboardLayout({
   children,
@@ -15,7 +17,11 @@ export default function DashboardLayout({
           <SidebarTrigger />
           <span className="font-medium">Dashboard</span>
         </header>
-        <div className="p-6">{children}</div>
+        <div className="p-6">
+          <Providers>{children}</Providers>
+          <Toaster />
+          </div>
+
       </SidebarInset>
     </SidebarProvider>
   );
