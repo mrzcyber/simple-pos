@@ -1,6 +1,6 @@
 "use client"
 
-import { EditProductInput, EditProductSchema } from "@/lib/validation/product"
+
 import {
 Field,
 FieldDescription,
