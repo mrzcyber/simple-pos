@@ -87,7 +87,7 @@ export function ProductTable(){
                         <TableCell>
                             {
                                 <FieldSet className=" flex flex-row gap-3"> 
-                                <Button nativeButton={false} size={"sm"} variant={"destructive"} render={<Link href={'product/new'}/>}> <Edit3Icon/> </Button>
+                                <Button nativeButton={false} size={"sm"} variant={"destructive"} render={<Link href={`product/${p.id}/edit`}/>}> <Edit3Icon/> </Button>
                                 <AlertDialog>
                                   <AlertDialogTrigger render={<Button variant="secondary" size="sm" />}>
                                     <Trash/>

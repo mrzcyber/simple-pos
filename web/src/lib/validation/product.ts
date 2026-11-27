@@ -14,5 +14,7 @@ export const ProductSchema = z.object({
     brandId: z.number().min(1,"brand is required"),
     categoryId: z.number().min(1,"category is required")
 })
+export const EditProductSchema = ProductSchema.partial({ image: true })
 
 export type ProductInput = z.infer<typeof ProductSchema>
+export type EditProductInput = z.infer<typeof EditProductSchema>
