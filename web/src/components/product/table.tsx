@@ -13,11 +13,17 @@ import Image from "next/image"
 import { Button } from "../ui/button"
 import Link from "next/link"
 import { Product } from "@/lib/types"
-import { useQuery } from "@tanstack/react-query"
+import { useQueryClient,useMutation,useQuery } from "@tanstack/react-query"
+import { toast } from "sonner"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "../ui/alert-dialog"
+
+
 
 
 
 export function ProductTable(){
+
+  const queryClient = useQueryClient();
 
     const { data: product = [] } = useQuery<Product[]>({
       queryKey: ["product"],
@@ -30,6 +36,28 @@ export function ProductTable(){
         const result = await res.json()
         return result.data
       },
+    })
+
+    const deleteMutation = useMutation({
+      mutationFn: async (id:number)=>{
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/product/${id}`,{
+          method: "DELETE",
+          credentials: "include"
+        })
+
+        if(!res.ok){
+          const body = await res.json().catch(()=> null)
+          throw new Error(body?.message ?? "failed to delete product")
+        }
+        return res.json().catch(()=>null)
+      },
+      onSuccess:()=>{
+        toast.message("delete product success")
+        queryClient.invalidateQueries({queryKey: ["product"]})
+      },
+      onError:(error)=>{
+        toast.error(error.message)
+      }
     })
     
     
@@ -60,7 +88,25 @@ export function ProductTable(){
                             {
                                 <FieldSet className=" flex flex-row gap-3"> 
                                 <Button nativeButton={false} size={"sm"} variant={"destructive"} render={<Link href={'product/new'}/>}> <Edit3Icon/> </Button>
-                                <Button nativeButton={false} size={"sm"} variant={"secondary"} render={<Link href={'product/new'}/>}> <Trash/> </Button>
+                                <AlertDialog>
+                                  <AlertDialogTrigger render={<Button variant="secondary" size="sm" />}>
+                                    <Trash/>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>Delete this product?</AlertDialogTitle>
+                                      <AlertDialogDescription>
+                                        This action cannot cancel.
+                                      </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                      <AlertDialogAction onClick={() => deleteMutation.mutate(p.id)}>
+                                        Delete
+                                      </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
                                 </FieldSet>
                             }
                         </TableCell>
