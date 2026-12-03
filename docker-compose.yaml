@@ -17,7 +17,7 @@ services:
     ports:
       - "127.0.0.1:4000:4000"
     volumes:
-      - uploads_data:/server/uploads
+      - uploads_data:/app/uploads
     depends_on:
       db:
         condition: service_healthy
