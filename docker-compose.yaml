@@ -16,6 +16,8 @@ services:
     env_file: ./server/.env
     ports:
       - "127.0.0.1:4000:4000"
+    volumes:
+      - uploads_data:/server/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -40,3 +42,4 @@ services:
 
 volumes:
   db_data:
+  uploads_data:

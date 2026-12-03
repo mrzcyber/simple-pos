@@ -6,6 +6,7 @@ COPY . .
 RUN npm run build
 
 FROM node:20-alpine
+RUN mkdir -p uploads
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package*.json ./
