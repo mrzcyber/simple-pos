@@ -11,7 +11,7 @@ services:
       retries: 10
 
   server:
-    build: ./server
+    image: ghcr.io/mrzcyber/simple-pos-server:latest
     restart: unless-stopped
     env_file: ./server/.env
     ports:
@@ -21,7 +21,7 @@ services:
         condition: service_healthy
 
   web:
-    build: ./web
+    image: ghcr.io/mrzcyber/simple-pos-web:latest
     restart: unless-stopped
     env_file: ./web/.env
     ports:
@@ -29,9 +29,8 @@ services:
     depends_on: [server]
 
   migrate:
-    build:
-      context: ./server
-      target: build
+
+    image: ghcr.io/mrzcyber/simple-pos-migrate:latest
     env_file: ./server/.env
     command: npx drizzle-kit migrate
     profiles: ["tools"]
