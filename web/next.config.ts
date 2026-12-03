@@ -15,7 +15,11 @@ const nextConfig: NextConfig = {
   images:{
     dangerouslyAllowLocalIP: true, 
     remotePatterns:[
-      {protocol: "http", hostname: "localhost", port: "4000"}
+      {
+      protocol: "https",
+      hostname: "docker.mrzcyber.dev",
+      pathname: "/uploads/**",
+      }
     ]
   },
 
